@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mortgage Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #faf8f5;
+            --bg-secondary: #ffffff;
+            --bg-accent: #1a1a2e;
+            --text-primary: #1a1a2e;
+            --text-secondary: #5a5a72;
+            --text-muted: #8a8a9a;
+            --accent: #c9a227;
+            --accent-hover: #b8922a;
+            --border: #e8e6e1;
+            --success: #2d8a6e;
+            --shadow: rgba(26, 26, 46, 0.08);
+        }
+
+        .dark {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-accent: #252542;
+            --text-primary: #f5f5f7;
+            --text-secondary: #b8b8c8;
+            --text-muted: #6a6a7a;
+            --accent: #d4af37;
+            --accent-hover: #e5c04a;
+            --border: #2a2a42;
+            --success: #3dab88;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 400;
+            margin-bottom: 10px;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-weight: 300;
+            font-size: 1.1rem;
+        }
+
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 700px) {
+            .calculator-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 4px 30px var(--shadow);
+            border: 1px solid var(--border);
+            animation: fadeInUp 0.8s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+
+        .card-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-title::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-prefix,
+        .input-suffix {
+            position: absolute;
+            color: var(--text-muted);
+            font-weight: 500;
+            pointer-events: none;
+        }
+
+        .input-prefix {
+            left: 18px;
+        }
+
+        .input-suffix {
+            right: 18px;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 18px 20px;
+            font-size: 1.1rem;
+            font-family: 'Outfit', sans-serif;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            -moz-appearance: textfield;
+        }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(201, 162, 39, 0.15);
+        }
+
+        .has-prefix input {
+            padding-left: 40px;
+        }
+
+        .has-suffix input {
+            padding-right: 50px;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 18px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            background: var(--bg-accent);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .dark .calculate-btn {
+            background: var(--accent);
+            color: var(--bg-accent);
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--shadow);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .results {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .result-main {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, var(--bg-accent), #2a2a4a);
+            border-radius: 16px;
+            color: #fff;
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        .dark .result-main {
+            background: linear-gradient(135deg, var(--accent), #b8922a);
+            color: var(--bg-primary);
+        }
+
+        .result-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            opacity: 0.8;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2.2rem, 6vw, 3rem);
+            font-weight: 400;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .result-item {
+            padding: 20px;
+            background: var(--bg-primary);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .result-item-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 6px;
+        }
+
+        .result-item-value {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .breakdown {
+            margin-top: 20px;
+        }
+
+        .breakdown-title {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: var(--bg-primary);
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .progress-principal {
+            background: var(--success);
+            transition: width 0.8s ease-out;
+        }
+
+        .progress-interest {
+            background: var(--accent);
+            transition: width 0.8s ease-out;
+        }
+
+        .progress-legend {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            font-size: 0.85rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.principal {
+            background: var(--success);
+        }
+
+        .legend-dot.interest {
+            background: var(--accent);
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            min-height: 300px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .empty-icon {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c53030;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .dark .error-message {
+            background: rgba(197, 48, 48, 0.2);
+            color: #fc8181;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Mortgage Calculator</h1>
+            <p class="subtitle">Plan your home financing with confidence</p>
+        </header>
+
+        <div class="calculator-grid">
+            <div class="card">
+                <h2 class="card-title">Loan Details</h2>
+
+                <div id="error-container"></div>
+
+                <div class="input-group">
+                    <label for="loanAmount">Home Price / Loan Amount</label>
+                    <div class="input-wrapper has-prefix">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="loanAmount" placeholder="300,000" min="0" step="1000">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="downPayment">Down Payment</label>
+                    <div class="input-wrapper has-prefix">
+                        <span class="input-prefix">$</span>
+                        <input type="number" id="downPayment" placeholder="60,000" min="0" step="1000">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="interestRate">Interest Rate (Annual)</label>
+                    <div class="input-wrapper has-suffix">
+                        <input type="number" id="interestRate" placeholder="6.5" min="0" max="30" step="0.01">
+                        <span class="input-suffix">%</span>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="loanTerm">Loan Term</label>
+                    <div class="input-wrapper has-suffix">
+                        <input type="number" id="loanTerm" placeholder="30" min="1" max="50" step="1">
+                        <span class="input-suffix">years</span>
+                    </div>
+                </div>
+
+                <button class="calculate-btn" onclick="calculateMortgage()">Calculate Payment</button>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Payment Summary</h2>
+
+                <div id="results-container">
+                    <div class="empty-state">
+                        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M3 9.5L12 4l9 5.5M3 9.5v9l9 5.5m-9-14.5l9 5.5m9-5.5v9l-9 5.5m9-14.5l-9 5.5m0 0v9"/>
+                        </svg>
+                        <p>Enter your loan details<br>to see your monthly payment</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <p>Results are estimates for informational purposes only.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Format currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        // Show error message
+        function showError(message) {
+            const container = document.getElementById('error-container');
+            container.innerHTML = `<div class="error-message">${message}</div>`;
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 4000);
+        }
+
+        // Calculate mortgage
+        function calculateMortgage() {
+            const loanAmount = parseFloat(document.getElementById('loanAmount').value) || 0;
+            const downPayment = parseFloat(document.getElementById('downPayment').value) || 0;
+            const interestRate = parseFloat(document.getElementById('interestRate').value) || 0;
+            const loanTerm = parseInt(document.getElementById('loanTerm').value) || 0;
+
+            // Validation
+            if (loanAmount <= 0) {
+                showError('Please enter a valid loan amount.');
+                return;
+            }
+            if (downPayment >= loanAmount) {
+                showError('Down payment must be less than loan amount.');
+                return;
+            }
+            if (interestRate <= 0 || interestRate > 30) {
+                showError('Please enter a valid interest rate (0-30%).');
+                return;
+            }
+            if (loanTerm <= 0 || loanTerm > 50) {
+                showError('Please enter a valid loan term (1-50 years).');
+                return;
+            }
+
+            const principal = loanAmount - downPayment;
+            const monthlyRate = interestRate / 100 / 12;
+            const numberOfPayments = loanTerm * 12;
+
+            // Monthly payment formula: M = P * [r(1+r)^n] / [(1+r)^n - 1]
+            let monthlyPayment;
+            if (monthlyRate === 0) {
+                monthlyPayment = principal / numberOfPayments;
+            } else {
+                monthlyPayment = principal *
+                    (monthlyRate * Math.pow(1 + monthlyRate, numberOfPayments)) /
+                    (Math.pow(1 + monthlyRate, numberOfPayments) - 1);
+            }
+
+            const totalPayment = monthlyPayment * numberOfPayments;
+            const totalInterest = totalPayment - principal;
+            const principalPercent = (principal / totalPayment) * 100;
+            const interestPercent = (totalInterest / totalPayment) * 100;
+
+            // Render results
+            const resultsContainer = document.getElementById('results-container');
+            resultsContainer.innerHTML = `
+                <div class="results">
+                    <div class="result-main">
+                        <div class="result-label">Monthly Payment</div>
+                        <div class="result-value">${formatCurrency(monthlyPayment)}</div>
+                    </div>
+
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-item-label">Loan Amount</div>
+                            <div class="result-item-value">${formatCurrency(principal)}</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-item-label">Total Interest</div>
+                            <div class="result-item-value">${formatCurrency(totalInterest)}</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-item-label">Total Payment</div>
+                            <div class="result-item-value">${formatCurrency(totalPayment)}</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-item-label">Payments</div>
+                            <div class="result-item-value">${numberOfPayments}</div>
+                        </div>
+                    </div>
+
+                    <div class="breakdown">
+                        <div class="breakdown-title">Payment Breakdown</div>
+                        <div class="progress-bar">
+                            <div class="progress-principal" style="width: ${principalPercent}%"></div>
+                            <div class="progress-interest" style="width: ${interestPercent}%"></div>
+                        </div>
+                        <div class="progress-legend">
+                            <div class="legend-item">
+                                <span class="legend-dot principal"></span>
+                                <span>Principal (${principalPercent.toFixed(1)}%)</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot interest"></span>
+                                <span>Interest (${interestPercent.toFixed(1)}%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Allow Enter key to trigger calculation
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    calculateMortgage();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
